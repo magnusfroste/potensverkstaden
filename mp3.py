@@ -12,15 +12,15 @@ Kör: python3 mp3.py   (skriver public/ljud/*.mp3 och lines.js)
 import hashlib
 import json
 import os
-import subprocess
+
+from omni import speak  # Shipholm's voice omni; needs SHIPHOLM_API_KEY
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PUB = os.path.join(HERE, "public")
 LJUD = os.path.join(PUB, "ljud")
 os.makedirs(LJUD, exist_ok=True)
 
-VOICE = "sv-SE-SofieNeural"
-RATE = "-4%"
+VOICE = "sv-SE-SofieNeural"  # the old voice's name: kept only so the file ids stay the same
 
 INTRO = {
     1: "Nivå 1. Skriv talet i grundpotensform. Välj siffran framför tian och stega exponenten.",
@@ -56,14 +56,8 @@ def synth(text):
     path = os.path.join(LJUD, fid + ".mp3")
     if os.path.exists(path) and os.path.getsize(path) > 400:
         return fid
-    for _ in range(4):
-        p = subprocess.run(
-            ["edge-tts", "--text", text, "--voice", VOICE, "--rate", RATE, "--write-media", path],
-            capture_output=True, text=True, timeout=90)
-        if p.returncode == 0 and os.path.exists(path) and os.path.getsize(path) > 400:
-            return fid
-    if os.path.exists(path):
-        os.remove(path)
+    if speak(text, path):
+        return fid
     return None
 
 
